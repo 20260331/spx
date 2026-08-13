@@ -1,0 +1,23 @@
+{
+  "run": {
+    "width": 640,
+    "height": 480
+  },
+  "backdrops": [
+    {
+      "name": "backdrop1",
+      "path": "img/lake.jpg"
+    }
+  ],
+  "camera": {
+    "on": "Monkey"
+  },
+  "map": {
+    "mode": "repeat"
+  },
+  "stepUnit":20,
+  "zorder": [
+    "Monkey",
+    "Crocodile"
+  ]
+}

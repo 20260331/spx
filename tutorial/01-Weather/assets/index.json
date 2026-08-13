@@ -1,0 +1,17 @@
+{
+  "backdrops": [
+    {
+      "bitmapResolution": 2,
+      "name": "urban1",
+      "path": "6.png",
+      "x": 480,
+      "y": 360
+    }
+  ],
+  "stretchMode": true,
+  "backdropIndex": 0,
+  "zorder": [
+    "Jaime",
+    "Kai"
+  ]
+}

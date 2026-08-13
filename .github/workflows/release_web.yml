@@ -1,0 +1,77 @@
+name: Release Web Bundle
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'SPX v3 release version without the leading v (for example, 3.0.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: ci-${{github.actor}}-${{github.head_ref || github.run_number}}-${{github.ref}}-release-web
+  cancel-in-progress: true
+
+jobs:
+  web-build:
+    name: Release web bundle (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - mode: normal
+            zip_file: spx_web.zip
+            artifact_name: web-release
+            display_name: Web Release
+          - mode: worker
+            zip_file: spx_web_worker.zip
+            artifact_name: web-worker-release
+            display_name: Web Worker Release
+          - mode: minigame
+            zip_file: spx_web_minigame.zip
+            artifact_name: web-minigame-release
+            display_name: Web Minigame Release
+          - mode: miniprogram
+            zip_file: spx_web_miniprogram.zip
+            artifact_name: web-miniprogram-release
+            display_name: Web Miniprogram Release
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install Linux dependencies
+        run: sudo apt-get update && sudo apt-get install gcc libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev xorg-dev libasound2-dev libopenal-dev binaryen brotli
+        if: ${{ runner.os == 'Linux' }}
+
+      - name: Set up toolchain and engine assets
+        uses: ./.github/actions/deps
+        with:
+          setup-mode: web
+          web-mode: ${{ matrix.mode }}
+
+      - name: Build release bundle
+        env:
+          MATRIX_MODE: ${{ matrix.mode }}
+        run: |
+          "$BUILDCTL" runtime export-web --mode "$MATRIX_MODE"
+          if [ ! -f "${{ matrix.zip_file }}" ]; then
+            echo "[error] Release bundle not found: ${{ matrix.zip_file }}" >&2
+            exit 1
+          fi
+          echo "[ok] Release bundle built: ${{ matrix.zip_file }}"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.zip_file }}
+          retention-days: 14
+
+      - name: Publish release asset
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v3
+        with:
+          files: ${{ matrix.zip_file }}
+          tag_name: ${{ github.event.release.tag_name }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

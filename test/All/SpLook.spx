@@ -1,0 +1,100 @@
+import "fmt"
+import "math"
+
+onMsg "testLook", => {
+	onTestStart(this)
+
+	setXYpos(0, 0)
+	// 1. Sprite::Say
+	say "Say", 0.5s
+
+	// 2. Sprite::Think
+	think "Think", 0.5s
+
+	// 3. Sprite::NextCostume
+	setCostume Next
+	wait 0.1s
+	setCostume Next
+	wait 0.1s
+	setCostume Next
+	wait 0.1s
+
+	// 4. Sprite::CostumeIndex
+	assertFloat(float64(costumeIndex()), 3, "Sprite::CostumeIndex")
+	wait 0.2s
+
+	// 5. Sprite::SetCostume
+	setCostume 0
+	wait 0.2s
+	assertFloat(float64(costumeIndex()), 0, "Sprite::CostumeIndex")
+
+	// 6. Sprite::ChangeSize
+	changeSize 50
+	wait 0.2s
+	changeSize -50
+	wait 0.2s
+
+	// 7. Sprite::SetSize
+	setSize 100
+	wait 0.2s
+
+	// 8. Sprite::Size
+	// The current runtime constrains this costume to 10% of its original size.
+	assertFloat(size(), 10, "Sprite::Size")
+	wait 0.2s
+
+	// 9. Sprite::ChangeGraphicEffect
+	changeGraphicEffect GhostEffect, 50
+	wait 0.2s
+
+	// 10. Sprite::SetGraphicEffect
+	setGraphicEffect GhostEffect, 50
+	wait 0.2s
+
+	// 11. Sprite::ClearGraphicEffects
+	clearGraphicEffects
+	wait 0.2s
+
+	// 12. Sprite::Hide
+	say "Hide", 0.5s
+	hide
+	wait 0.2s
+
+	// 13. Sprite::Show
+	show
+	say "Show", 0.5s
+
+	// TODO tanjp check
+	// 14. Sprite::SetLayer	Back
+	setLayer Back
+	wait 0.1s
+
+	// 15.  Sprite::SetLayer Front
+	setLayer Front
+	wait 0.1s
+
+	// 16. Sprite::GoBackLayers
+	setLayer Backward, 1
+	wait 0.1s
+
+	// 17. Game::SetBackdrop
+	setBackdrop "backdrop1"
+	wait 0.1s
+
+	// 18. Game::BackdropIndex
+	assertFloat(float64(backdropIndex()), 0, "Game::BackdropIndex")
+	wait 0.1s
+
+	// 19. Game::SetBackdrop Next
+	setBackdrop Next
+	wait 0.1s
+	assertFloat(float64(backdropIndex()), 1, "Game::BackdropIndex")
+
+	setBackdrop "backdrop1"
+	wait 0.1s
+	assertFloat(float64(backdropIndex()), 0, "Game::BackdropIndex")
+
+	wait 0.1s
+
+	onTestDone(this)
+}

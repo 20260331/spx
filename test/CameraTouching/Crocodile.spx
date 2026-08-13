@@ -1,0 +1,14 @@
+onStart => {
+	clone
+	step 10
+	turn 90
+}
+
+onClick => {
+	animateAndWait "sink"
+	wait 0.8
+	animateAndWait "surface"
+}
+
+onClick => {
+}

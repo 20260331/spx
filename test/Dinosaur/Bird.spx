@@ -1,0 +1,4 @@
+onClick => {
+	setCostume Next
+	say costumeIndex
+}

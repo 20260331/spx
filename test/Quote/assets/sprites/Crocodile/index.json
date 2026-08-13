@@ -1,0 +1,38 @@
+{
+  "costumeSet": {
+    "faceRight": 180,
+    "path": "../../../../shared-assets/crocodile.png",
+    "nx": 5,
+    "items": [
+      {
+        "namePrefix": "crocodile-",
+        "n": 5
+      }
+    ]
+  },
+  "costumeIndex": 0,
+  "fAnimations": {
+    "sink": {
+      "frameFps": 12,
+      "frameFrom": 0,
+      "frameTo": 4,
+      "isKeepOnStop":true,
+      "onStart":{
+        "play": "chomp"
+      }
+    },
+    "surface": {
+      "frameFps": 12,
+      "frameFrom": 4,
+      "frameTo": 0,
+      "isKeepOnStop":true
+    }
+  },
+  "heading": -50,
+  "isDraggable": false,
+  "rotationStyle": "normal",
+  "size": 1,
+  "visible": true,
+  "x": 50,
+  "y": -90
+}

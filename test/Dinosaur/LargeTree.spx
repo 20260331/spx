@@ -1,0 +1,14 @@
+onClick => {
+	setCostume Next
+	say costumeIndex
+}
+
+onKey KeyUp, => {
+	setCostume Prev
+	say costumeIndex
+}
+
+onKey KeyDown, => {
+	setCostume Next
+	say costumeIndex
+}

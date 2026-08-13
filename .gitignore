@@ -1,0 +1,40 @@
+# Editors
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+#index_pack.json
+.DS_Store
+log.txt
+
+# Tool cache
+/.gocache/
+
+# Builds
+/go.work
+xgo_autogen*.go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.wasm
+*.test
+*.out
+
+# Root outputs
+/.temp/
+/.tmp/
+/bin/
+/.bin/
+/godot/
+/.gdspx_web_server*.pid
+
+# Tutorial/test generated outputs
+tutorial/**/.temp/
+tutorial/**/project/
+tutorial/**/.gdspx_web_server*.pid
+test/**/.temp/
+test/**/project/
+test/**/.gdspx_web_server*.pid

@@ -1,0 +1,40 @@
+name: Set up Go, XGo, and engine assets
+description: Set up the toolchain, build local buildctl, and prepare engine assets.
+inputs:
+  go-version:
+    description: 'Go version to install'
+    required: false
+    default: '1.25.8'
+  xgo-version:
+    description: 'XGo version to install'
+    required: false
+    default: '1.7.5'
+  setup-mode:
+    description: 'Asset preparation mode: none, runtime, web, or full'
+    required: false
+    default: 'runtime'
+  web-mode:
+    description: 'Web runtime mode to prepare when setup-mode is web or full'
+    required: false
+    default: 'normal'
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Go and XGo
+      uses: goplus/setup-xgo@v1
+      with:
+        go-version: ${{ inputs.go-version }}
+        xgo-version: ${{ inputs.xgo-version }}
+
+    - name: Build local buildctl
+      uses: ./.github/actions/setup-buildctl
+
+    - name: Prepare engine assets
+      shell: bash
+      env:
+        SETUP_MODE: ${{ inputs.setup-mode }}
+        WEB_MODE: ${{ inputs.web-mode }}
+      run: |
+        set -euo pipefail
+
+        "$BUILDCTL" prepare --setup-mode "$SETUP_MODE" --web-mode "$WEB_MODE"

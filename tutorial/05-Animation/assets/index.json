@@ -1,0 +1,14 @@
+{
+  "backdrops": [
+    {
+      "bitmapResolution": 2,
+      "name": "backdrop1",
+      "path": "1.png"
+    }
+  ],
+  "windowScale":2,
+  "zorder": [
+    "Bullet",
+    "SmallEnemy"
+  ]
+}

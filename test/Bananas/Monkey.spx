@@ -1,0 +1,68 @@
+onClick => {
+	say Bananas[1].costumeIndex, 1
+}
+
+
+onKey KeyB, => {
+	step 5
+}
+
+onKey KeyC, => {
+	turn 15
+}
+
+onKey KeyK, => {
+	setRotationStyle LeftRight
+	turnTo 180
+}
+onKey KeyL, => {
+	setRotationStyle LeftRight
+	turnTo 360
+}
+
+onKey KeyM, => {
+	println "loudness:", loudness
+}
+
+onKey KeyF, => {
+	setGraphicEffect ColorEffect, 100
+}
+onKey KeyH, => {
+	setGraphicEffect GhostEffect, 50
+}
+
+onKey KeyG, => {
+	setGraphicEffect BrightnessEffect, 50
+}
+
+onKey KeyJ, => {
+	clearGraphicEffects
+}
+
+onKey KeyE, => {
+	glide 100.0, -50.0, 2.0
+}
+
+onKey KeySpace, => {
+	if touchingColor(HSB(0, 100, 100)) {
+		println "touchingColor Red"
+	} else {
+		println "no touchingColor Red"
+	}
+}
+
+onKey KeyUp, => {
+	Camera.changeXYpos 0, 5
+}
+
+onKey KeyDown, => {
+	Camera.changeXYpos 0, -5
+}
+
+onKey KeyLeft, => {
+	Camera.changeXYpos -5, 0
+}
+
+onKey KeyRight, => {
+	Camera.changeXYpos 5, 0
+}

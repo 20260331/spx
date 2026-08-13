@@ -1,0 +1,6 @@
+onStart => {
+	for {
+		turnTo Mouse
+		waitNextFrame
+	}
+}

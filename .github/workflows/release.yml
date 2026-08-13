@@ -1,0 +1,168 @@
+name: Release
+
+on:
+  release:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag (for example, v3.0.0)'
+        required: true
+        default: 'v3.0.0'
+      platforms:
+        description: 'Platforms to build (comma-separated: all,runtime-assets,web,macos,windows,linux)'
+        required: true
+        default: 'all'
+concurrency:
+  group: ci-${{github.actor}}-${{github.head_ref || github.run_number}}-${{github.ref}}-release
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    name: Prepare release inputs
+    runs-on: ubuntu-22.04
+    outputs:
+      release_tag: ${{ steps.set-version.outputs.release_tag }}
+      version: ${{ steps.set-version.outputs.version }}
+      run_runtime_assets: ${{ steps.set-platforms.outputs.run_runtime_assets }}
+      run_web: ${{ steps.set-platforms.outputs.run_web }}
+      run_macos: ${{ steps.set-platforms.outputs.run_macos }}
+      run_windows: ${{ steps.set-platforms.outputs.run_windows }}
+      run_linux: ${{ steps.set-platforms.outputs.run_linux }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Resolve release version
+        id: set-version
+        env:
+          RELEASE_TAG_INPUT: ${{ github.event.inputs.release_tag }}
+        run: |
+          if [ "${{ github.event_name }}" == "release" ]; then
+            RELEASE_TAG="${{ github.event.release.tag_name }}"
+            VERSION="$RELEASE_TAG"
+          else
+            RELEASE_TAG=""
+            VERSION="$RELEASE_TAG_INPUT"
+          fi
+          VERSION="${VERSION#v}"  # Remove 'v' prefix (if present)
+          echo "[info] Version: $VERSION"
+          echo "release_tag=$RELEASE_TAG" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Resolve target platforms
+        id: set-platforms
+        env:
+          PLATFORMS_INPUT: ${{ github.event.inputs.platforms }}
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "release" ]; then
+            RAW_PLATFORMS="all"
+          else
+            RAW_PLATFORMS="$PLATFORMS_INPUT"
+          fi
+
+          PLATFORMS=$(printf '%s' "$RAW_PLATFORMS" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+          if [ -z "$PLATFORMS" ]; then
+            PLATFORMS="all"
+          fi
+
+          case ",$PLATFORMS," in
+            *,all,*)
+              PLATFORMS="runtime-assets,web,macos,windows,linux"
+              ;;
+          esac
+
+          IFS=',' read -r -a PLATFORM_ITEMS <<< "$PLATFORMS"
+          RUN_RUNTIME_ASSETS=false
+          RUN_WEB=false
+          RUN_MACOS=false
+          RUN_WINDOWS=false
+          RUN_LINUX=false
+
+          for PLATFORM in "${PLATFORM_ITEMS[@]}"; do
+            case "$PLATFORM" in
+              runtime-assets)
+                RUN_RUNTIME_ASSETS=true
+                ;;
+              web)
+                RUN_WEB=true
+                ;;
+              macos)
+                RUN_MACOS=true
+                ;;
+              windows)
+                RUN_WINDOWS=true
+                ;;
+              linux)
+                RUN_LINUX=true
+                ;;
+              "")
+                ;;
+              *)
+                echo "[error] Unsupported platform: $PLATFORM" >&2
+                exit 1
+                ;;
+            esac
+          done
+
+          if [ "$RUN_RUNTIME_ASSETS" = false ] && [ "$RUN_WEB" = false ] && [ "$RUN_MACOS" = false ] && [ "$RUN_WINDOWS" = false ] && [ "$RUN_LINUX" = false ]; then
+            echo "[error] No valid platforms resolved from: $RAW_PLATFORMS" >&2
+            exit 1
+          fi
+
+          echo "[info] Platforms: $PLATFORMS"
+          echo "run_runtime_assets=$RUN_RUNTIME_ASSETS" >> $GITHUB_OUTPUT
+          echo "run_web=$RUN_WEB" >> $GITHUB_OUTPUT
+          echo "run_macos=$RUN_MACOS" >> $GITHUB_OUTPUT
+          echo "run_windows=$RUN_WINDOWS" >> $GITHUB_OUTPUT
+          echo "run_linux=$RUN_LINUX" >> $GITHUB_OUTPUT
+
+  static-checks:
+    name: Static checks
+    needs: setup
+    uses: ./.github/workflows/static_checks.yml
+
+  runtime-assets-build:
+    name: Release runtime assets
+    needs: [setup, static-checks]
+    if: needs.setup.outputs.run_runtime_assets == 'true'
+    uses: ./.github/workflows/release_runtime_assets.yml
+    with:
+      release_tag: ${{ needs.setup.outputs.release_tag }}
+      version: ${{ needs.setup.outputs.version }}
+
+  web-build:
+    name: Release web bundle
+    needs: [setup, static-checks]
+    if: needs.setup.outputs.run_web == 'true'
+    uses: ./.github/workflows/release_web.yml
+    with:
+      version: ${{ needs.setup.outputs.version }}
+
+  macos-build:
+    name: Release macOS package
+    needs: [setup, static-checks]
+    if: needs.setup.outputs.run_macos == 'true'
+    uses: ./.github/workflows/release_macos.yml
+    with:
+      version: ${{ needs.setup.outputs.version }}
+
+  windows-build:
+    name: Release Windows package
+    needs: [setup, static-checks]
+    if: needs.setup.outputs.run_windows == 'true'
+    uses: ./.github/workflows/release_windows.yml
+    with:
+      version: ${{ needs.setup.outputs.version }}
+
+  linux-build:
+    name: Release Linux package
+    needs: [setup, static-checks]
+    if: needs.setup.outputs.run_linux == 'true'
+    uses: ./.github/workflows/release_linux.yml
+    with:
+      version: ${{ needs.setup.outputs.version }}

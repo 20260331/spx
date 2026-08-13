@@ -1,0 +1,9 @@
+onKey KeyUp, => {
+	setCostume Prev
+	say costumeIndex, 0.5
+}
+
+onKey KeyDown, => {
+	setCostume Next
+	say costumeIndex, 0.5
+}

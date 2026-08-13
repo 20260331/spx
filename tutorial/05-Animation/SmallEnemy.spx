@@ -1,0 +1,29 @@
+var life int
+onStart => {
+	for {
+		wait 0.3
+		clone
+	}
+}
+
+onCloned => {
+	life = 3
+	setXYpos rand(-131, 131), 237
+	show
+	for {
+		waitNextFrame
+		changeYpos -48 * deltaTime
+		if touching(EdgeBottom) {
+			destroy
+		}
+	}
+}
+
+onTouchStart "Bullet", => {
+	if life > 0 {
+        life --
+        if life <= 0 {
+            die
+        }
+    }
+}
